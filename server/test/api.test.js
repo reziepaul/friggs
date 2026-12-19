@@ -7,7 +7,7 @@ import { createApp } from '../src/app.js';
 import { Change } from '../src/models/change.js';
 import { Service } from '../src/models/service.js';
 
-const testUri = process.env.MONGODB_TEST_URI || 'mongodb://127.0.0.1:27017/costlog_test';
+const testUri = process.env.MONGODB_TEST_URI || 'mongodb://127.0.0.1:27017/costlog_test?replicaSet=rs0';
 const testDatabaseName = new URL(testUri).pathname.replace(/^\//, '').split('/')[0].split('?')[0];
 assert.match(testDatabaseName, /(?:^|[_-])test$/i, 'MONGODB_TEST_URI must point to a database ending in _test or -test');
 
@@ -111,4 +111,29 @@ test('the same external event id is unique per source, not across sources', asyn
   const docker = await request(app).post('/api/ingest').send({ ...event, source: 'docker' });
   assert.equal(github.status, 201);
   assert.equal(docker.status, 201);
+});
+
+test('competing replays leave no unused service and preserve services used by other events', async () => {
+  const sharedEvent = sampleEvent({ externalEventId: 'shared-race', serviceName: 'race-left' });
+  const post = (event) => request(app).post('/api/ingest').send(event);
+  const [first, second, third, independent] = await Promise.all([
+    post(sharedEvent),
+    post({ ...sharedEvent, externalEventId: ' shared-race ', serviceName: 'race-right' }),
+    post({ ...sharedEvent, serviceName: 'race-unused' }),
+    post({ ...sharedEvent, externalEventId: 'independent-race', serviceName: 'race-right' }),
+  ]);
+
+  assert.deepEqual([first.status, second.status, third.status].sort(), [200, 200, 201]);
+  assert.equal(independent.status, 201);
+  const winner = [first, second, third].find((response) => response.status === 201);
+  for (const response of [first, second, third].filter((response) => response.status === 200)) {
+    assert.equal(response.body.result, 'duplicate_ignored');
+    assert.equal(response.body.data._id, winner.body.data._id);
+  }
+
+  const services = await Service.find({ name: { $in: ['race-left', 'race-right', 'race-unused'] } }).lean();
+  const serviceIds = new Set(services.map((service) => String(service._id)));
+  assert.deepEqual(serviceIds, new Set([winner.body.data.serviceId, independent.body.data.serviceId]));
+  assert.equal(services.find((service) => String(service._id) === independent.body.data.serviceId)?.name, 'race-right');
+  assert.equal(await Change.countDocuments({ source: sharedEvent.source, externalEventId: 'shared-race' }), 1);
 });

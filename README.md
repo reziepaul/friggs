@@ -4,7 +4,9 @@ CostLog records engineering events and cost evidence. Cost values use `null` for
 
 ## Requirements and setup (Windows PowerShell)
 
-Use Node.js 20.19.0 or newer, npm, and a local MongoDB instance. From the repository root:
+Use Node.js 20.19.0 or newer, npm, and a MongoDB replica set. Ingestion uses transactions to create the Service and Change together. For local setup, start MongoDB with `--replSet rs0 --bind_ip 127.0.0.1`, then run `rs.initiate()` once in `mongosh` and wait for the node to become primary. The example environment files use `rs0`.
+
+From the repository root:
 
 ```powershell
 npm.cmd install
