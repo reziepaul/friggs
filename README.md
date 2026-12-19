@@ -77,3 +77,9 @@ npm.cmd audit
 ```
 
 The server tests include Stage 2 health/service/ingestion cases and Stage 3 review evidence, stale versions, aggregation semantics, threshold spikes, searchable pagination, digest, and end-to-end ingest/review/replay coverage. The client build should pass; report the audit output as returned.
+
+## Access-controlled demo deployment
+
+The Render Blueprint serves the built client and API on the same HTTPS origin. Set `MONGODB_URI` to a dedicated MongoDB replica-set database for the demo and set `COSTLOG_DEMO_PASSWORD` to a randomly generated password of at least 24 characters in the hosting dashboard. Restrict the MongoDB network access list to the hosting service's outbound IP ranges and give the database user access only to the demo database.
+
+Reviewers sign in as `reviewer`. Share the password separately from the link. The password gates the client, assets, and API. Use sample data in this shared demo.

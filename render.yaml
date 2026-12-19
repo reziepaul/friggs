@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: costlog-demo
+    runtime: node
+    plan: free
+    branch: code0/c-users-razei-paul-code0-plans-costlog-stages-3-6
+    buildCommand: npm ci --include=dev && npm run build --workspace client
+    startCommand: node server/src/demo.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 22
+      - key: VITE_API_URL
+        value: /api
+      - key: MONGODB_URI
+        sync: false
+      - key: COSTLOG_DEMO_PASSWORD
+        sync: false
