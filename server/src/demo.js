@@ -39,15 +39,18 @@ try {
   app.listen(env.PORT, '0.0.0.0', () => console.log(`CostLog demo listening on port ${env.PORT}`));
 } catch (error) {
   const kind = error?.name;
+  const authFailure = /authentication failed|bad auth|auth failed|unable to authenticate/i.test(error?.message ?? '');
   const detail = kind === 'MongoParseError' || kind === 'MongoInvalidArgumentError'
     ? 'Invalid MONGODB_URI format.'
-    : kind === 'MongoServerError' && error?.code === 18
+    : authFailure || (kind === 'MongoServerError' && error?.code === 18)
       ? 'MongoDB authentication failed. Check the database user and password.'
       : kind === 'MongooseServerSelectionError' || kind === 'MongoServerSelectionError'
         ? 'MongoDB server selection failed. Check Atlas network access and credentials.'
         : kind === 'MongoServerError' && error?.code === 13
           ? 'MongoDB denied access. Check database user permissions.'
           : 'Database connection or index initialization failed.';
-  console.error(`Unable to start the CostLog demo. ${detail}`);
+  const safeKind = ['MongoParseError', 'MongoInvalidArgumentError', 'MongoServerError', 'MongooseError', 'MongooseServerSelectionError', 'MongoServerSelectionError'].includes(kind) ? kind : 'OtherError';
+  const safeCode = Number.isSafeInteger(error?.code) ? error.code : 'none';
+  console.error(`Unable to start the CostLog demo. ${detail} (${safeKind}, code ${safeCode})`);
   process.exitCode = 1;
 }
