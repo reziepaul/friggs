@@ -37,7 +37,17 @@ app.get('*', (request, response) => {
 try {
   await connectDatabase(env.MONGODB_URI);
   app.listen(env.PORT, '0.0.0.0', () => console.log(`CostLog demo listening on port ${env.PORT}`));
-} catch {
-  console.error('Unable to start the CostLog demo. Check the database connection and deployment settings.');
+} catch (error) {
+  const kind = error?.name;
+  const detail = kind === 'MongoParseError' || kind === 'MongoInvalidArgumentError'
+    ? 'Invalid MONGODB_URI format.'
+    : kind === 'MongoServerError' && error?.code === 18
+      ? 'MongoDB authentication failed. Check the database user and password.'
+      : kind === 'MongooseServerSelectionError' || kind === 'MongoServerSelectionError'
+        ? 'MongoDB server selection failed. Check Atlas network access and credentials.'
+        : kind === 'MongoServerError' && error?.code === 13
+          ? 'MongoDB denied access. Check database user permissions.'
+          : 'Database connection or index initialization failed.';
+  console.error(`Unable to start the CostLog demo. ${detail}`);
   process.exitCode = 1;
 }
