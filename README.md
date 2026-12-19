@@ -1,15 +1,10 @@
 # CostLog
 
-CostLog is a foundation for recording engineering changes and their estimated or measured monthly cost impact. Unknown values remain unknown, zero is neutral, and negative amounts indicate savings; the interface does not claim that a change caused an outcome. The Stage 1 dashboard values are sample data only.
+CostLog records engineering events and cost evidence. Cost values use `null` for unknown, `0` for neutral, positive values for increases, and negative values for savings. Evidence describes observations and does not establish that an event caused a cost change.
 
-## Requirements
+## Requirements and setup (Windows PowerShell)
 
-- Node.js 20.19.0 or newer and npm
-- MongoDB available at the URI configured in `server/.env` to start the API
-
-## Local setup (Windows PowerShell)
-
-From the repository root:
+Use Node.js 20.19.0 or newer, npm, and a local MongoDB instance. From the repository root:
 
 ```powershell
 npm.cmd install
@@ -18,18 +13,30 @@ Copy-Item client/.env.example client/.env
 npm.cmd run dev
 ```
 
-The client runs at `http://localhost:5173`, and the API health endpoint is `http://localhost:5000/api/health`. The server validates its environment at startup. Set `MONGODB_URI` in `server/.env` to your local MongoDB URI; keep secrets out of committed files.
+The API runs at `http://localhost:5000` and the client at `http://localhost:5173`. Configure `MONGODB_URI` in `server/.env` for development. The health endpoint is `GET /api/health`.
 
-## Checks
+## Stage 2 API
+
+- `POST /api/services` creates a service.
+- `GET /api/services` returns paginated services.
+- `GET /api/services/:id?page=1&limit=20` returns a service and paginated recent changes.
+- `POST /api/ingest` records an idempotent simulated event. A replay returns `duplicate_ignored` and does not overwrite the original record.
+
+Stage 2 does not include cost aggregation or client data workflows. Dashboard figures remain sample data.
+
+## Dedicated test database
+
+Set `MONGODB_TEST_URI` in `server/.env` to a separate database whose name ends in `_test` (the example uses `costlog_test`). The integration suite refuses any database name that does not end in `_test` or `-test`; it clears only its collections in that dedicated database. Never point `MONGODB_TEST_URI` at the development database. Tests await Service and Change index initialization before concurrency checks.
+
+## Verification
+
+Run from the repository root:
 
 ```powershell
+npm.cmd install
 npm.cmd run test --workspace server
 npm.cmd run build --workspace client
 npm.cmd audit
 ```
 
-The health tests use controlled database status and Supertest, so they do not connect to or modify a development database. The client build creates static files in `client/dist`.
-
-## Stage 1 scope
-
-This stage provides the workspace, validated server configuration, MongoDB connection, process/database health endpoint, responsive dark client shell, client-side navigation, and local setup. Dashboard numbers are illustrative. Analytics backed by stored data and change, project, or reporting workflows are for later stages.
+The server test command includes the existing health checks and Stage 2 API/ingestion cases. The client build should continue to succeed with the Stage 1 shell unchanged. Review audit findings after install.

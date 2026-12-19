@@ -1,6 +1,9 @@
 import cors from 'cors';
 import express from 'express';
 import { databaseHealth } from './config/database.js';
+import servicesRouter from './routes/services.js';
+import ingestRouter from './routes/ingest.js';
+import { errorHandler } from './middleware/errors.js';
 
 export function createApp({ getDatabaseHealth = databaseHealth } = {}) {
   const app = express();
@@ -12,6 +15,10 @@ export function createApp({ getDatabaseHealth = databaseHealth } = {}) {
     const database = getDatabaseHealth();
     response.status(database.connected ? 200 : 503).json({ status: 'ok', process: 'healthy', database });
   });
+
+  app.use('/api/services', servicesRouter);
+  app.use('/api/ingest', ingestRouter);
+  app.use(errorHandler);
 
   return app;
 }

@@ -1,7 +1,10 @@
 import mongoose from 'mongoose';
+import { Change } from '../models/change.js';
+import { Service } from '../models/service.js';
 
 export async function connectDatabase(uri) {
   await mongoose.connect(uri);
+  await Promise.all([Service.init(), Change.init()]);
   return mongoose;
 }
 
