@@ -1,36 +1,29 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, NavLink, Route, Routes } from 'react-router-dom';
-import { Activity, ArrowDownRight, ArrowRight, ArrowUpRight, ChevronDown, CircleHelp, FileText, FolderKanban, LayoutDashboard, MoreHorizontal, Plus } from 'lucide-react';
+import { Activity, ChevronDown, FileText, FolderKanban, LayoutDashboard, Plus } from 'lucide-react';
+import OverviewPage from './pages/OverviewPage.jsx';
+import ChangesPage from './pages/ChangesPage.jsx';
+import ReviewPage from './pages/ReviewPage.jsx';
+import ServicePage from './pages/ServicePage.jsx';
+import SimulatorPage from './pages/SimulatorPage.jsx';
+import DigestPage from './pages/DigestPage.jsx';
 import './styles.css';
 
-const sampleProjects = [
-  { name: 'Platform migration', detail: 'Infrastructure · 8 changes', amount: '−$1,240', tone: 'positive' },
-  { name: 'Search indexing', detail: 'Performance · 5 changes', amount: '+$380', tone: 'negative' },
-  { name: 'Observability refresh', detail: 'Tooling · 3 changes', amount: 'Unknown', tone: 'neutral' },
-];
-
-function Overview() {
-  return <main className="main-content" id="overview">
-    <header className="topbar"><div className="breadcrumb">Workspace <span>/</span> Overview</div><button className="period">Last 30 days <ChevronDown size={13}/></button></header>
-    <section className="page-heading"><div><p className="eyebrow">COST INTELLIGENCE</p><h1>Engineering overview</h1><p className="subheading">Track the cost impact of your engineering work.</p><span className="sample-badge">SAMPLE DATA</span></div><button className="primary-button"><Plus size={15}/><span>Log a change</span></button></section>
-    <section className="metric-grid" aria-label="Sample cost summary">
-      <article className="metric-card"><div className="metric-heading">NET MONTHLY IMPACT <CircleHelp size={12}/></div><div className="metric-value green">−$4,280</div><div className="metric-foot"><ArrowDownRight size={13} className="trend"/> 12.8% vs. previous period</div><div className="sparkline green-line" aria-hidden="true">▁▂▃▂▄▃▅▄▆▅▇▆</div></article>
-      <article className="metric-card"><div className="metric-heading">COST SAVINGS <CircleHelp size={12}/></div><div className="metric-value">$6,120</div><div className="metric-foot muted">Across 9 changes</div><div className="sparkline blue-line" aria-hidden="true">▂▃▂▄▃▅▄▅▆▄▇▆</div></article>
-      <article className="metric-card"><div className="metric-heading">ADDED COSTS <CircleHelp size={12}/></div><div className="metric-value">$1,840</div><div className="metric-foot muted">Across 7 changes</div><div className="sparkline orange-line" aria-hidden="true">▇▆▅▆▄▅▃▄▂▃▂▁</div></article>
-      <article className="metric-card"><div className="metric-heading">CHANGES LOGGED <CircleHelp size={12}/></div><div className="metric-value">16</div><div className="metric-foot"><ArrowUpRight size={13} className="trend"/> 4 vs. previous period</div><div className="sparkline purple-line" aria-hidden="true">▁▂▂▃▂▄▃▅▄▆▅▇</div></article>
-    </section>
-    <section className="content-grid">
-      <article className="panel impact-panel"><div className="panel-header"><div><h2>Monthly cost impact</h2><p>Sample net estimated impact over time</p></div><button className="icon-button" aria-label="More options"><MoreHorizontal size={17}/></button></div><div className="chart-legend"><span><i className="legend-dot savings"/>Savings</span><span><i className="legend-dot costs"/>Added costs</span><span><i className="legend-dot net"/>Net impact</span></div><div className="chart"><div className="y-labels"><span>$2k</span><span>$0</span><span>−$2k</span><span>−$4k</span></div><div className="chart-area"><div className="gridline"/><div className="gridline zero"/><div className="gridline"/><div className="gridline"/><svg viewBox="0 0 700 190" preserveAspectRatio="none" role="img" aria-label="Sample monthly cost impact trending down"><defs><linearGradient id="fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#58d6a1" stopOpacity=".18"/><stop offset="1" stopColor="#58d6a1" stopOpacity="0"/></linearGradient></defs><path d="M0 68 C48 78 60 76 100 92 S170 100 200 95 S260 118 300 123 S370 108 400 130 S470 142 500 135 S570 158 600 153 S660 163 700 171 L700 190 L0 190Z" fill="url(#fill)"/><path d="M0 68 C48 78 60 76 100 92 S170 100 200 95 S260 118 300 123 S370 108 400 130 S470 142 500 135 S570 158 600 153 S660 163 700 171" fill="none" stroke="#58d6a1" strokeWidth="3" vectorEffect="non-scaling-stroke"/></svg><div className="x-labels"><span>Nov 20</span><span>Nov 27</span><span>Dec 4</span><span>Dec 11</span><span>Dec 18</span></div></div></div></article>
-      <article className="panel breakdown-panel"><div className="panel-header"><div><h2>Impact breakdown</h2><p>Sample data by category</p></div><button className="icon-button" aria-label="More options"><MoreHorizontal size={17}/></button></div><div className="donut-wrap"><div className="donut"><div><strong>16</strong><small>changes</small></div></div></div><div className="breakdown-list"><div><span><i className="legend-dot savings"/>Infrastructure</span><strong>−$2,840</strong></div><div><span><i className="legend-dot blue-dot"/>Performance</span><strong>−$1,620</strong></div><div><span><i className="legend-dot purple-dot"/>Tooling</span><strong>−$1,020</strong></div><div><span><i className="legend-dot costs"/>Other</span><strong>+$1,200</strong></div></div></article>
-    </section>
-    <section className="panel projects-panel" id="projects"><div className="panel-header"><div><h2>Top project impact</h2><p>Sample projects with monthly impact</p></div><NavLink className="text-link" to="/projects">View all projects <ArrowRight size={13}/></NavLink></div><div className="project-list">{sampleProjects.map((project) => <div className="project-row" key={project.name}><div className="project-icon">{project.name.slice(0,1)}</div><div className="project-name"><strong>{project.name}</strong><small>{project.detail}</small></div><div className={`project-amount ${project.tone}`}>{project.amount}</div><ArrowRight className="row-arrow" size={15}/></div>)}</div></section>
-    <footer>CostLog <span>·</span> Sample figures for layout preview only.</footer>
-  </main>;
+function Placeholder({ title }) {
+  return <main className="main-content"><header className="topbar"><div className="breadcrumb">Workspace <span>/</span> {title}</div></header><section className="page-heading"><div><p className="eyebrow">COSTLOG</p><h1>{title}</h1><p className="subheading">This view is outside the current review-to-report workflow.</p></div></section><section className="panel"><p className="subheading">Use the overview, changes, simulator, service history, and digest for this demo.</p></section></main>;
 }
 
-function Placeholder({ title }) { return <main className="main-content"><header className="topbar"><div className="breadcrumb">Workspace <span>/</span> {title}</div></header><section className="page-heading"><div><p className="eyebrow">COSTLOG</p><h1>{title}</h1><p className="subheading">This workspace view is part of a later stage.</p></div></section><section className="panel"><p className="subheading">No {title.toLowerCase()} workflows are included in this foundation.</p></section></main>; }
-
-function App() { return <BrowserRouter><div className="app-shell min-h-screen antialiased"><aside className="sidebar"><NavLink className="brand" to="/"><span className="brand-mark">C</span><span>costlog</span></NavLink><span className="nav-label">WORKSPACE</span><NavLink className={({isActive}) => `nav-item ${isActive ? 'active' : ''}`} to="/"><LayoutDashboard size={16}/>Overview</NavLink><NavLink className={({isActive}) => `nav-item ${isActive ? 'active' : ''}`} to="/changes"><Activity size={16}/>Changes</NavLink><NavLink className={({isActive}) => `nav-item ${isActive ? 'active' : ''}`} to="/projects"><FolderKanban size={16}/>Projects</NavLink><NavLink className={({isActive}) => `nav-item ${isActive ? 'active' : ''}`} to="/reports"><FileText size={16}/>Reports</NavLink><div className="sidebar-bottom"><div className="avatar">RP</div><div><strong>Workspace</strong><small>Engineering</small></div><ChevronDown className="chevron" size={15}/></div></aside><Routes><Route path="/" element={<Overview/>}/><Route path="/changes" element={<Placeholder title="Changes"/>}/><Route path="/projects" element={<Placeholder title="Projects"/>}/><Route path="/reports" element={<Placeholder title="Reports"/>}/><Route path="*" element={<Placeholder title="Not found"/>}/></Routes></div></BrowserRouter>; }
+function App() {
+  return <BrowserRouter><div className="app-shell min-h-screen antialiased"><aside className="sidebar">
+    <NavLink className="brand" to="/"><span className="brand-mark">C</span><span>costlog</span></NavLink><span className="nav-label">WORKSPACE</span>
+    <NavLink end className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`} to="/"><LayoutDashboard size={16}/>Overview</NavLink>
+    <NavLink className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`} to="/changes"><Activity size={16}/>Changes</NavLink>
+    <NavLink className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`} to="/projects"><FolderKanban size={16}/>Projects</NavLink>
+    <NavLink className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`} to="/digest"><FileText size={16}/>Digest</NavLink>
+    <NavLink className="nav-item" to="/simulate"><Plus size={16}/>Simulate event</NavLink>
+    <div className="sidebar-bottom"><div className="avatar">RP</div><div><strong>Workspace</strong><small>Engineering</small></div><ChevronDown className="chevron" size={15}/></div>
+  </aside><Routes><Route path="/" element={<OverviewPage/>}/><Route path="/changes" element={<ChangesPage/>}/><Route path="/changes/:id/review" element={<ReviewPage/>}/><Route path="/services/:id" element={<ServicePage/>}/><Route path="/projects" element={<Placeholder title="Projects"/>}/><Route path="/digest" element={<DigestPage/>}/><Route path="/simulate" element={<SimulatorPage/>}/><Route path="*" element={<Placeholder title="Not found"/>}/></Routes></div></BrowserRouter>;
+}
 
 createRoot(document.getElementById('root')).render(<React.StrictMode><App/></React.StrictMode>);

@@ -35,3 +35,13 @@ export const changeInputSchema = z.object({
     ctx.addIssue({ code: 'custom', path: ['costEvidence'], message: 'A cost value requires evidence notes' });
   }
 });
+
+export const reviewInputSchema = z.object({
+  version: z.number().int().min(0),
+  costDelta: z.number().nullable(),
+  costEvidence: evidenceSchema.nullable().optional(),
+}).strict().superRefine((review, ctx) => {
+  if (review.costDelta !== null && !review.costEvidence) {
+    ctx.addIssue({ code: 'custom', path: ['costEvidence'], message: 'Recorded cost impact requires evidence notes' });
+  }
+});

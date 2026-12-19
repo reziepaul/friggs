@@ -24,6 +24,7 @@ const changeSchema = new mongoose.Schema({
   costDelta: { type: Number, default: null },
   costEvidence: { type: costEvidenceSchema, default: null },
   status: { type: String, enum: ['needs_review', 'reviewed', 'dismissed'], default: 'needs_review', required: true },
+  reviewedAt: Date,
   simulated: { type: Boolean, default: false, required: true },
   occurredAt: { type: Date, required: true },
   version: { type: Number, default: 0, min: 0, required: true },
