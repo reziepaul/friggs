@@ -1,12 +1,17 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api.js';
 
 const eventTypes = ['pr_merged', 'deploy', 'bugfix', 'infra', 'alert_resolved'];
 const sources = ['manual', 'github', 'docker', 'ci-cd', 'aws', 'shankh'];
 
+function localDateTimeValue(date) {
+  const localTime = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
+  return localTime.toISOString().slice(0, 16);
+}
+
 export default function SimulatorPage() {
-  const [form, setForm] = useState({ source: 'manual', externalEventId: '', serviceName: 'demo-api', environment: 'dev', eventType: 'deploy', title: '', summary: '', author: 'Demo user', occurredAt: new Date().toISOString().slice(0, 16), simulated: true });
+  const [form, setForm] = useState({ source: 'manual', externalEventId: '', serviceName: 'demo-api', environment: 'dev', eventType: 'deploy', title: '', summary: '', author: 'Demo user', occurredAt: localDateTimeValue(new Date()), simulated: true });
   const [savedEvent, setSavedEvent] = useState(null);
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
